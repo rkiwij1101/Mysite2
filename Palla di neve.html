@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#230b15">
+<title>Un piccolo mondo tutto tuo</title>
+<style>
+  :root {
+    --ink: #f7f3e9;
+    --gold: #e8cfa0;
+    --muted: #ead4c9;
+    --red: #ff6b7a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--ink);
+  }
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+      radial-gradient(ellipse at 50% 18%, #9a2f3c 0%, #5c1824 42%, #1a0a12 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px 50px;
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.28;
+    background-image:
+      radial-gradient(#f7dfc5 0.9px, transparent 1.1px),
+      radial-gradient(#fff 0.55px, transparent 0.9px);
+    background-size: 48px 48px, 29px 29px;
+    background-position: 0 0, 15px 19px;
+    mask-image: linear-gradient(to bottom, black 15%, transparent 92%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 52%, rgba(255, 206, 152, 0.13), transparent 48%),
+      radial-gradient(ellipse at 50% 100%, rgba(8, 3, 7, 0.78), transparent 58%);
+  }
+
+  #snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 680px);
+    text-align: center;
+    padding: 12px 10px;
+  }
+  .eyebrow {
+    font: 600 10px/1.5 system-ui, -apple-system, sans-serif;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #f2d9c2;
+    opacity: 0.88;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-weight: 400;
+    font-size: clamp(30px, 6.2vw, 50px);
+    line-height: 1.06;
+    margin: 0;
+    color: #fff8ea;
+    text-shadow: 0 4px 28px rgba(0, 0, 0, 0.55);
+  }
+  .subtitle {
+    font: 14px/1.65 system-ui, -apple-system, sans-serif;
+    color: var(--muted);
+    max-width: 390px;
+    margin: 12px auto 22px;
+    opacity: 0.93;
+  }
+
+  .globe-stage {
+    position: relative;
+    width: min(88vw, 460px);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    perspective: 1000px;
+  }
+  .table-shadow {
+    position: absolute;
+    bottom: -18px;
+    width: 82%;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.32) 50%, transparent 76%);
+    filter: blur(8px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .globe-button {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: 50% 94%;
+    transform-style: preserve-3d;
+  }
+  .globe-button:hover {
+    transform: translateY(-5px) scale(1.016) rotateX(2deg);
+  }
+  .globe-button:active {
+    transform: scale(0.982);
+  }
+  .globe-button:focus-visible .globe {
+    box-shadow:
+      0 0 0 3px var(--gold),
+      0 28px 56px rgba(0, 0, 0, 0.55),
+      0 0 80px rgba(255, 218, 165, 0.18);
+  }
+
+  .globe {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 28% 18%, #1e4058 0%, #0c1f32 58%, #030a12 100%);
+    box-shadow:
+      inset 0 0 0 1.8px rgba(255, 255, 255, 0.55),
+      inset 0 0 14px rgba(196, 236, 255, 0.32),
+      inset -30px -38px 70px rgba(1, 6, 14, 0.82),
+      inset 24px 26px 50px rgba(210, 242, 255, 0.28),
+      inset 0 -30px 46px rgba(246, 206, 146, 0.28),
+      0 28px 56px rgba(0, 0, 0, 0.55),
+      0 0 80px rgba(255, 218, 165, 0.16),
+      0 0 120px rgba(255, 200, 140, 0.08);
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(180deg, #061422 0%, #0f2a3c 38%, #1e4458 72%, #152a36 100%);
+  }
+
+  .moon-halo {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    right: 8%;
+    top: 5%;
+    background: radial-gradient(circle, rgba(255, 238, 198, 0.28) 0%, rgba(255, 224, 164, 0.08) 46%, transparent 70%);
+    pointer-events: none;
+  }
+  .moon {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    right: 19%;
+    top: 14%;
+    background:
+      radial-gradient(circle at 28% 26%, rgba(255,255,255,0.5) 0%, transparent 42%),
+      radial-gradient(circle at 70% 64%, rgba(190,158,104,0.38) 0%, transparent 52%),
+      radial-gradient(circle at 36% 34%, #fffdf3 0%, #f5e2b9 62%, #dfc084 100%);
+    box-shadow:
+      0 0 22px rgba(255, 240, 202, 0.9),
+      0 0 52px rgba(255, 224, 160, 0.4),
+      0 0 80px rgba(255, 210, 140, 0.15);
+  }
+
+  .hill-back, .hill-mid, .hill-front { position: absolute; z-index: 2; }
+  .hill-back {
+    bottom: 8%;
+    left: -16%;
+    width: 132%;
+    height: 38%;
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(172deg, #c2d4dc 0%, #7a97a6 50%, #3a5462 100%);
+    box-shadow: inset 0 8px 18px rgba(255,255,255,0.38);
+  }
+  .hill-mid {
+    bottom: -4%;
+    right: -20%;
+    width: 116%;
+    height: 40%;
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(166deg, #f4f8f7 0%, #bcd0d6 52%, #6a8792 100%);
+    box-shadow: inset 0 7px 16px rgba(255,255,255,0.75);
+  }
+  .hill-front {
+    bottom: -12%;
+    left: -18%;
+    width: 122%;
+    height: 37%;
+    border-radius: 50% 50% 0 0;
+    background:
+      radial-gradient(ellipse at 54% 10%, rgba(255, 217, 164, 0.28), transparent 46%),
+      linear-gradient(178deg, #ffffff 0%, #e6eff2 52%, #94acb6 100%);
+    box-shadow: inset 0 10px 22px rgba(255,255,255,0.95);
+  }
+
+  .cabin-glow {
+    position: absolute;
+    left: 43%;
+    bottom: 23%;
+    width: 128px;
+    height: 86px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255, 198, 112, 0.48) 0%, rgba(255, 165, 76, 0.16) 52%, transparent 76%);
+    filter: blur(6px);
+    pointer-events: none;
+    z-index: 2;
+    animation: warmPulse 4.2s ease-in-out infinite;
+  }
+  @keyframes warmPulse {
+    0%, 100% { opacity: 0.8; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.07); }
+  }
+
+  .scene-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  #globeSnow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* ====== TESTO SENZA SFONDO ====== */
+  .inside-message {
+    position: absolute;
+    z-index: 6;
+    left: 10%;
+    right: 10%;
+    top: 46%;
+    transform: translateY(-50%);
+    padding: 8px 6px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .inside-message p {
+    margin: 0;
+    color: #fffaf0;
+    font-size: clamp(14px, 3.1vw, 17.5px);
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.9),
+      0 3px 12px rgba(0, 0, 0, 0.75),
+      0 0 20px rgba(0, 0, 0, 0.4);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .inside-message .placeholder {
+    font: 12px/1.5 system-ui, -apple-system, sans-serif;
+    letter-spacing: 0.06em;
+    color: #eaf2f0;
+    font-style: normal;
+    opacity: 0.9;
+  }
+  .inside-message .highlight {
+    color: var(--red);
+    font-style: italic;
+    font-weight: 500;
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.85),
+      0 2px 10px rgba(180, 30, 50, 0.35);
+  }
+
+  /* ====== VETRO ====== */
+  .glass-refraction {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 8;
+    background:
+      radial-gradient(ellipse at 50% 96%, rgba(255, 215, 160, 0.28) 0%, rgba(185, 232, 255, 0.1) 22%, transparent 44%),
+      radial-gradient(circle at 78% 76%, rgba(165, 224, 255, 0.16) 0%, transparent 30%),
+      radial-gradient(circle at 22% 70%, rgba(200, 240, 255, 0.08) 0%, transparent 26%);
+    box-shadow:
+      inset 0 0 32px rgba(2, 10, 20, 0.68),
+      inset 0 0 8px rgba(255, 255, 255, 0.55);
+  }
+  .glass-highlight-main {
+    position: absolute;
+    top: 5%;
+    left: 9%;
+    width: 38%;
+    height: 20%;
+    border-radius: 50%;
+    background: linear-gradient(155deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.22) 55%, transparent 100%);
+    transform: rotate(-34deg);
+    filter: blur(1.4px);
+    pointer-events: none;
+    z-index: 9;
+  }
+  .glass-highlight-arc {
+    position: absolute;
+    top: 12%;
+    left: 5%;
+    width: 26%;
+    height: 48%;
+    border-radius: 50%;
+    border-left: 3.5px solid rgba(255, 255, 255, 0.28);
+    transform: rotate(16deg);
+    filter: blur(1.6px);
+    pointer-events: none;
+    z-index: 9;
+  }
+  .glass-highlight-dot {
+    position: absolute;
+    top: 24%;
+    left: 9.5%;
+    width: 8%;
+    height: 4.8%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.78);
+    transform: rotate(-40deg);
+    filter: blur(0.7px);
+    pointer-events: none;
+    z-index: 9;
+  }
+  .glass-rim-bottom {
+    position: absolute;
+    bottom: 4%;
+    right: 10%;
+    width: 54%;
+    height: 16%;
+    border-radius: 50%;
+    border-bottom: 4px solid rgba(255, 224, 178, 0.48);
+    transform: rotate(-16deg);
+    filter: blur(1.9px);
+    pointer-events: none;
+    z-index: 9;
+  }
+  .glass-rim-top {
+    position: absolute;
+    top: 3%;
+    left: 18%;
+    width: 48%;
+    height: 12%;
+    border-radius: 50%;
+    border-top: 2.5px solid rgba(255, 255, 255, 0.22);
+    transform: rotate(-8deg);
+    filter: blur(1.2px);
+    pointer-events: none;
+    z-index: 9;
+  }
+
+  /* ====== BASE ====== */
+  .base-wrap {
+    position: relative;
+    z-index: 1;
+    width: 72%;
+    margin-top: -26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .base-collar {
+    width: 86%;
+    height: 17px;
+    border-radius: 50% 50% 10px 10px / 8px 8px 5px 5px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0 2px, transparent 2px 7px),
+      linear-gradient(90deg, #4a2e16 0%, #c89f61 22%, #f7e2b4 48%, #a6783d 74%, #3d2511 100%);
+    box-shadow:
+      0 5px 10px rgba(0, 0, 0, 0.58),
+      inset 0 1px 2px rgba(255, 255, 255, 0.65);
+    z-index: 2;
+  }
+  .base-body {
+    width: 100%;
+    height: 56px;
+    margin-top: -4px;
+    border-radius: 12px 12px 32px 32px / 11px 11px 22px 22px;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.1) 0 2px, transparent 2px 10px),
+      linear-gradient(90deg, #1f1108 0%, #5c381c 16%, #926033 42%, #7c4e29 54%, #4a2b14 80%, #1a0e06 100%);
+    box-shadow:
+      0 20px 34px rgba(0, 0, 0, 0.68),
+      inset 0 2px 5px rgba(255, 226, 182, 0.3),
+      inset 0 -10px 16px rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .plaque {
+    width: 48%;
+    height: 22px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 244, 214, 0.58);
+    background: linear-gradient(180deg, #f8e6be 0%, #cfa564 50%, #8f6731 100%);
+    box-shadow:
+      0 3px 7px rgba(0, 0, 0, 0.52),
+      inset 0 1px 1px rgba(255, 255, 255, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 9px/1 system-ui, sans-serif;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #36220e;
+  }
+
+  .hint {
+    font: 11px system-ui, -apple-system, sans-serif;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #f0d9c7;
+    opacity: 0.84;
+    margin: 28px 0 8px;
+  }
+  .foot {
+    font: 11px system-ui, -apple-system, sans-serif;
+    color: rgba(255, 225, 209, 0.55);
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .sound-fab {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 20;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 231, 211, 0.34);
+    background: rgba(26, 10, 17, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: rgba(255, 240, 228, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    transition: all 0.28s ease;
+    padding: 0;
+  }
+  .sound-fab:hover {
+    background: rgba(255, 231, 211, 0.22);
+    border-color: rgba(255, 231, 211, 0.65);
+    color: #fff8e9;
+    transform: translateY(-3px);
+  }
+  .sound-fab[aria-pressed="true"] {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 26px rgba(232, 207, 160, 0.5), 0 10px 26px rgba(0, 0, 0, 0.45);
+  }
+  .sound-fab svg { width: 21px; height: 21px; fill: currentColor; }
+  .sound-fab .slash {
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+  .sound-fab[aria-pressed="true"] .slash { opacity: 0; }
+
+  @media (max-width: 420px) {
+    .subtitle { margin-bottom: 18px; }
+    .globe-stage { width: min(92vw, 360px); }
+    .sound-fab { right: 16px; bottom: 16px; width: 44px; height: 44px; }
+    .inside-message p { font-size: clamp(13px, 3.4vw, 15.5px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<main class="wrap">
+  <div class="eyebrow">un piccolo rifugio per i giorni freddi</div>
+  <h1>La tua palla<br>di neve</h1>
+  <p class="subtitle">Quando il mondo fa un po’ troppo rumore, fermati un momento qui.</p>
+
+  <div class="globe-stage">
+    <div class="table-shadow"></div>
+
+    <button class="globe-button" id="globeButton" aria-label="Scuoti la palla di neve e scopri un messaggio">
+      <div class="globe">
+        <div class="scene">
+          <div class="moon-halo"></div>
+          <div class="moon"></div>
+
+          <div class="hill-back"></div>
+          <div class="hill-mid"></div>
+          <div class="cabin-glow"></div>
+
+          <svg class="scene-svg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="winGlow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff4c4"/>
+                <stop offset="100%" stop-color="#ffaa3b"/>
+              </linearGradient>
+              <linearGradient id="roofSnow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#c6dce4"/>
+              </linearGradient>
+            </defs>
+
+            <circle cx="88" cy="96" r="1.3" fill="#fff7d6" opacity="0.9"/>
+            <circle cx="132" cy="68" r="1.7" fill="#ffffff" opacity="0.92"/>
+            <circle cx="176" cy="108" r="1.2" fill="#ffe8b0" opacity="0.8"/>
+            <circle cx="222" cy="58" r="1.5" fill="#ffffff" opacity="0.9"/>
+            <circle cx="72" cy="154" r="1.2" fill="#d9f0ff" opacity="0.75"/>
+            <circle cx="328" cy="136" r="1.4" fill="#fff7d6" opacity="0.85"/>
+            <circle cx="290" cy="80" r="1.1" fill="#fff" opacity="0.7"/>
+            <circle cx="50" cy="120" r="1.0" fill="#ffe8b0" opacity="0.65"/>
+
+            <g transform="translate(174, 244)">
+              <rect x="66" y="4" width="12" height="22" rx="1.5" fill="#4f372d"/>
+              <path d="M64,4 L80,4 L78,9 L66,9 Z" fill="#eef6f8"/>
+              <rect x="14" y="28" width="66" height="36" rx="3" fill="#5c3824"/>
+              <line x1="14" y1="36" x2="80" y2="36" stroke="#3f2416" stroke-width="1.2"/>
+              <line x1="14" y1="44" x2="80" y2="44" stroke="#3f2416" stroke-width="1.2"/>
+              <line x1="14" y1="52" x2="80" y2="52" stroke="#3f2416" stroke-width="1.2"/>
+              <polygon points="4,32 47,6 90,32" fill="#3a2117"/>
+              <path d="M2,32 L47,4 L92,32 L85,35 L47,12 L9,35 Z" fill="url(#roofSnow)"/>
+              <rect x="25" y="38" width="14" height="14" rx="2" fill="url(#winGlow)"/>
+              <line x1="32" y1="38" x2="32" y2="52" stroke="#5c3824" stroke-width="1.4"/>
+              <line x1="25" y1="45" x2="39" y2="45" stroke="#5c3824" stroke-width="1.4"/>
+              <rect x="55" y="38" width="14" height="14" rx="2" fill="url(#winGlow)"/>
+              <line x1="62" y1="38" x2="62" y2="52" stroke="#5c3824" stroke-width="1.4"/>
+              <line x1="55" y1="45" x2="69" y2="45" stroke="#5c3824" stroke-width="1.4"/>
+            </g>
+
+            <g transform="translate(76, 212) scale(0.95)">
+              <rect x="20" y="76" width="8" height="24" fill="#3a261b" rx="2"/>
+              <polygon points="24,0 2,44 46,44" fill="#1d4544"/>
+              <polygon points="24,22 0,66 48,66" fill="#153738"/>
+              <polygon points="24,44 -5,88 53,88" fill="#0f292c"/>
+              <path d="M24,0 L15,17 Q24,20 33,17 Z" fill="#f3f9fa"/>
+              <path d="M11,36 Q24,42 37,36 L43,44 L5,44 Z" fill="#dcecef" opacity="0.88"/>
+              <path d="M7,58 Q24,65 41,58 L47,66 L1,66 Z" fill="#cde1e7" opacity="0.78"/>
+            </g>
+
+            <g transform="translate(262, 198) scale(1.06)">
+              <rect x="20" y="78" width="8" height="24" fill="#3a261b" rx="2"/>
+              <polygon points="24,0 2,44 46,44" fill="#214c4a"/>
+              <polygon points="24,22 0,66 48,66" fill="#173b3b"/>
+              <polygon points="24,44 -5,88 53,88" fill="#102c2e"/>
+              <path d="M24,0 L15,17 Q24,20 33,17 Z" fill="#f6fbfc"/>
+              <path d="M11,36 Q24,42 37,36 L43,44 L5,44 Z" fill="#e1f0f3" opacity="0.9"/>
+              <path d="M7,58 Q24,65 41,58 L47,66 L1,66 Z" fill="#d2e6ec" opacity="0.8"/>
+            </g>
+
+            <g transform="translate(136, 246) scale(0.56)" opacity="0.88">
+              <polygon points="24,0 2,44 46,44" fill="#2a5757"/>
+              <polygon points="24,24 0,68 48,68" fill="#1d4245"/>
+              <path d="M24,0 L15,17 Q24,20 33,17 Z" fill="#eaf4f6"/>
+            </g>
+          </svg>
+
+          <div class="hill-front"></div>
+          <canvas id="globeSnow"></canvas>
+
+          <div class="inside-message" aria-live="polite">
+            <p id="messageText" class="placeholder">Tocca la sfera<br>per un pensiero speciale</p>
+          </div>
+        </div>
+
+        <div class="glass-refraction"></div>
+        <div class="glass-highlight-main"></div>
+        <div class="glass-highlight-arc"></div>
+        <div class="glass-highlight-dot"></div>
+        <div class="glass-rim-bottom"></div>
+        <div class="glass-rim-top"></div>
+      </div>
+    </button>
+
+    <div class="base-wrap">
+      <div class="base-collar"></div>
+      <div class="base-body">
+        <div class="plaque">per te</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">✧ · tocca la sfera · ✧</div>
+  <div class="foot">fatta di neve, calma e un po’ di amore</div>
+</main>
+
+<button class="sound-fab" id="sound" aria-label="Attiva o disattiva musica" aria-pressed="false" title="Musica">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+    <line class="slash" x1="4" y1="4" x2="20" y2="20"/>
+  </svg>
+</button>
+
+<script>
+/* ====== NEVE DI SFONDO ====== */
+const bgCanvas = document.getElementById('snow');
+const bgCtx = bgCanvas.getContext('2d');
+let bgFlakes = [], bw = 0, bh = 0;
+
+function resizeBg() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  bw = bgCanvas.width = Math.max(1, innerWidth * dpr);
+  bh = bgCanvas.height = Math.max(1, innerHeight * dpr);
+  bgCanvas.style.width = innerWidth + 'px';
+  bgCanvas.style.height = innerHeight + 'px';
+  const count = Math.min(160, Math.max(55, Math.floor(innerWidth / 6)));
+  bgFlakes = Array.from({ length: count }, () => ({
+    x: Math.random() * bw,
+    y: Math.random() * bh,
+    r: (Math.random() * 2.8 + 0.9) * dpr,
+    v: (Math.random() * 0.7 + 0.25) * dpr,
+    s: (Math.random() - 0.5) * 0.4 * dpr,
+    a: Math.random() * 0.6 + 0.3,
+    wobble: Math.random() * Math.PI * 2
+  }));
+}
+function drawBgSnow() {
+  bgCtx.clearRect(0, 0, bw, bh);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (const f of bgFlakes) {
+    bgCtx.beginPath();
+    bgCtx.fillStyle = `rgba(255,255,255,${f.a})`;
+    bgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    bgCtx.fill();
+    f.y += f.v;
+    f.wobble += 0.012;
+    f.x += f.s + Math.sin(f.wobble) * 0.35 * dpr;
+    if (f.y > bh + 10) { f.y = -10; f.x = Math.random() * bw; }
+    if (f.x < -10) f.x = bw + 10;
+    if (f.x > bw + 10) f.x = -10;
+  }
+  requestAnimationFrame(drawBgSnow);
+}
+addEventListener('resize', resizeBg);
+resizeBg();
+drawBgSnow();
+
+/* ====== NEVE DENTRO LA PALLA ====== */
+const gCanvas = document.getElementById('globeSnow');
+const gCtx = gCanvas.getContext('2d');
+const gSize = 400;
+gCanvas.width = gCanvas.height = gSize;
+let swirlEnergy = 0;
+
+const gFlakes = Array.from({ length: 130 }, () => ({
+  x: Math.random() * gSize,
+  y: Math.random() * gSize,
+  r: Math.random() * 3.4 + 1.0,
+  vy: Math.random() * 0.75 + 0.22,
+  vx: (Math.random() - 0.5) * 0.45,
+  phase: Math.random() * Math.PI * 2,
+  a: Math.random() * 0.6 + 0.38
+}));
+
+function drawGlobeSnow() {
+  gCtx.clearRect(0, 0, gSize, gSize);
+  swirlEnergy *= 0.982;
+  for (const f of gFlakes) {
+    const swirlX = Math.sin(f.phase + f.y * 0.028) * (0.45 + swirlEnergy * 4.2);
+    const swirlY = Math.cos(f.phase + f.x * 0.022) * swirlEnergy * 2.8;
+    f.x += f.vx + swirlX;
+    f.y += f.vy + swirlY + swirlEnergy * 1.25;
+
+    if (f.y > gSize + 5) { f.y = -5; f.x = Math.random() * gSize; }
+    if (f.y < -8) { f.y = gSize + 5; }
+    if (f.x < -6) f.x = gSize + 6;
+    if (f.x > gSize + 6) f.x = -6;
+
+    gCtx.beginPath();
+    gCtx.shadowColor = 'rgba(255, 255, 255, 0.7)';
+    gCtx.shadowBlur = f.r > 2.5 ? 5 : 0;
+    gCtx.fillStyle = `rgba(255, 254, 250, ${f.a})`;
+    gCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    gCtx.fill();
+    gCtx.shadowBlur = 0;
+  }
+  requestAnimationFrame(drawGlobeSnow);
+}
+drawGlobeSnow();
+
+/* ====== MESSAGGI (con parole in rosso) ====== */
+const samples = [
+  'Sei gentile con <span class="highlight">tutti</span>',
+  'Sei molto <span class="highlight">premurosa</span> con chi ti sta accanto',
+  'Lasci un segno <span class="highlight">indelebile</span> alle persone che incontri',
+  'Tutti notano la tua anima <span class="highlight">buona</span> quando ti conoscono',
+  'Sei una bimba <span class="highlight">sorridente</span>',
+  'Anche tu meriti tutto <span class="highlight">l\'amore</span> che dai',
+  'Sei la mia <span class="highlight">piccina</span>',
+  'Buon <span class="highlight">Natale</span>!',
+  'I tuoi piccoli gesti <span class="highlight">contano</span>',
+  'Tutti dovrebbero avere una <span class="highlight">Vittoria</span> nella loro vita',
+  '<span class="highlight">Bacetto</span> virtuale',
+  'Hai un cuore <span class="highlight">grandissimo</span>',
+  'Vuoi sempre il <span class="highlight">bene</span> di tutti',
+  'Ti impegni tanto a fare dei <span class="highlight">pensierini</span> per tutti :)',
+  'Ti bastano le <span class="highlight">piccole</span> cose',
+  'Non sei difficile da <span class="highlight">amare</span>',
+  'Sei una <span class="highlight">cucciolina</span>',
+  '<span class="highlight">Non</span> sei da sola',
+  'Ti amo <span class="highlight">tutti i giorni</span>',
+  'Fai dei dolci <span class="highlight">buonissimi</span>',
+  'Non è colpa <span class="highlight">tua</span>',
+  'Non sei <span class="highlight">strana</span> ciccina',
+  'Non sei <span class="highlight">pazza</span> polpetta :)',
+  'Oggi <span class="highlight">ti amo</span> più di ieri',
+  'Questo è il nostro <span class="highlight">secondo Natale</span> assieme!',
+  '<span class="highlight">Zibizibizibizi</span>',
+  'Sei un <span class="highlight">dolcetto</span>',
+  'Sei l\'<span class="highlight">amica</span> che tutti vorrebbero',
+  'Sei il mio <span class="highlight">sole</span>',
+  'Amo quando <span class="highlight">sorridi</span>',
+  'Insegui sempre i tuoi <span class="highlight">sogni</span>',
+  'Non sei <span class="highlight">sbagliata</span>',
+  'Sei molto <span class="highlight">coraggiosa</span>',
+  'Sei molto <span class="highlight">speciale</span>',
+  'Sei <span class="highlight">straordinaria</span> ciccetta',
+  'Non ti odio <span class="highlight">mai</span>',
+  'Non sei un <span class="highlight">fallimento</span>',
+  'Un <span class="highlight">piccolo</span> passo alla volta :)',
+  'Oggi sei proprio <span class="highlight">carina</span>',
+  'Oggi sei proprio <span class="highlight">bella</span>',
+  'Sceglierei sempre <span class="highlight">te</span> in mezzo a tutti quanti'
+];
+
+let remaining = [...samples];
+let lastIndex = -1;
+
+const message = document.getElementById('messageText');
+const globeBtn = document.getElementById('globeButton');
+
+function getRandomPhrase() {
+  if (remaining.length === 0) {
+    remaining = [...samples];
+  }
+  // evita di ripetere subito la stessa frase
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * remaining.length);
+  } while (remaining.length > 1 && remaining[idx] === samples[lastIndex]);
+  
+  const phrase = remaining.splice(idx, 1)[0];
+  lastIndex = samples.indexOf(phrase);
+  return phrase;
+}
+
+function reveal() {
+  const phrase = getRandomPhrase();
+  message.classList.remove('placeholder');
+  message.innerHTML = phrase;
+  swirlEnergy = 1.85;
+
+  globeBtn.animate([
+    { transform: 'rotate(0deg) scale(1)' },
+    { transform: 'rotate(-5deg) scale(1.025)' },
+    { transform: 'rotate(5deg) scale(1.025)' },
+    { transform: 'rotate(-2.5deg) scale(1.012)' },
+    { transform: 'rotate(0deg) scale(1)' }
+  ], { duration: 620, easing: 'ease-out' });
+
+  message.animate([
+    { opacity: 0, transform: 'translateY(8px) scale(0.96)' },
+    { opacity: 1, transform: 'translateY(0) scale(1)' }
+  ], { duration: 480, easing: 'ease-out' });
+}
+globeBtn.addEventListener('click', reveal);
+
+/* ====== MUSICA LOFI NATALIZIA ====== */
+let audioCtx = null;
+let masterGain = null;
+let loopTimer = null;
+let playing = false;
+
+const chords = [
+  [261.63, 329.63, 392.00, 493.88],
+  [220.00, 261.63, 329.63, 415.30],
+  [174.61, 220.00, 261.63, 349.23],
+  [196.00, 246.94, 293.66, 392.00]
+];
+let step = 0;
+
+function playLoFiChord(freqs, now) {
+  freqs.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const sub = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now + i * 0.05);
+
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(freq * 0.5, now + i * 0.05);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(880, now);
+    filter.Q.setValueAtTime(0.65, now);
+
+    const startAt = now + i * 0.05;
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(0.095 / freqs.length, startAt + 0.28);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 3.6);
+
+    osc.connect(filter);
+    sub.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+
+    osc.start(startAt);
+    sub.start(startAt);
+    osc.stop(startAt + 3.7);
+    sub.stop(startAt + 3.7);
+  });
+}
+
+async function startMusic() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!audioCtx) {
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.42, audioCtx.currentTime);
+    masterGain.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') {
+    await audioCtx.resume();
+  }
+  playing = true;
+  const tick = () => {
+    if (!playing || !audioCtx) return;
+    playLoFiChord(chords[step % chords.length], audioCtx.currentTime);
+    step++;
+  };
+  tick();
+  loopTimer = setInterval(tick, 2800);
+}
+
+function stopMusic() {
+  playing = false;
+  if (loopTimer) {
+    clearInterval(loopTimer);
+    loopTimer = null;
+  }
+  if (audioCtx && audioCtx.state === 'running') {
+    audioCtx.suspend().catch(() => {});
+  }
+}
+
+const sound = document.getElementById('sound');
+sound.addEventListener('click', async () => {
+  if (!playing) {
+    await startMusic();
+    sound.setAttribute('aria-pressed', 'true');
+  } else {
+    stopMusic();
+    sound.setAttribute('aria-pressed', 'false');
+  }
+});
+</script>
+</body>
+</html>
